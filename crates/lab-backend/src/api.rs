@@ -1,25 +1,39 @@
+use crate::insights;
 use ioctl_core::{analyze_ioctl, IoctlCode};
-use module_05_memory_forensics::models::ForensicEvidence;
+use module_05_memory_forensics::models::{DriverInventory, ForensicEvidence};
 use serde::Serialize;
 use std::fmt;
 
 const SAMPLE_EVIDENCE: &str =
     include_str!("../../module-05-memory-forensics/data/sample_evidence.json");
+const TRUSTED_DRIVERS: &str =
+    include_str!("../../module-05-memory-forensics/data/trusted_drivers.json");
 const JSON: &str = "application/json; charset=utf-8";
+const MARKDOWN: &str = "text/markdown; charset=utf-8";
+const MAX_SEARCH_QUERY_CHARS: usize = 128;
 
 #[derive(Clone)]
 pub struct AppState {
     evidence: ForensicEvidence,
+    inventory: DriverInventory,
 }
 
 impl AppState {
     pub fn load() -> Result<Self, serde_json::Error> {
         let evidence = serde_json::from_str(SAMPLE_EVIDENCE)?;
-        Ok(Self { evidence })
+        let inventory = serde_json::from_str(TRUSTED_DRIVERS)?;
+        Ok(Self {
+            evidence,
+            inventory,
+        })
     }
 
     pub fn evidence_snapshot(&self) -> &ForensicEvidence {
         &self.evidence
+    }
+
+    pub fn inventory_snapshot(&self) -> &DriverInventory {
+        &self.inventory
     }
 }
 
@@ -154,6 +168,18 @@ pub fn route(method: &str, target: &str, state: &AppState) -> Response {
     if path == "/api/ioctl/decode" {
         return decode(query);
     }
+    if path == "/api/findings" {
+        return findings(state, query);
+    }
+    if path == "/api/analytics" {
+        return json(200, &insights::build_analytics(state));
+    }
+    if path == "/api/search" {
+        return search(state, query);
+    }
+    if path == "/api/report" {
+        return report_export(state, query);
+    }
     if let Some(asset) = crate::assets::get(path) {
         return Response {
             status: 200,
@@ -248,6 +274,83 @@ fn decode(query: &str) -> Response {
     }
 }
 
+fn findings(state: &AppState, query: &str) -> Response {
+    let severity = match query_value(query, "severity") {
+        Ok(value) => value,
+        Err(()) => return error(400, "invalid_query", "The query string is invalid."),
+    };
+    let rule = match query_value(query, "rule") {
+        Ok(value) => value,
+        Err(()) => return error(400, "invalid_query", "The query string is invalid."),
+    };
+    let text = match query_value(query, "q") {
+        Ok(value) => value,
+        Err(()) => return error(400, "invalid_query", "The query string is invalid."),
+    };
+    if let Some(value) = severity.as_deref() {
+        if !insights::is_valid_severity(value) {
+            return error(
+                400,
+                "invalid_severity",
+                "Severity must be critical, high, medium, low, or informational.",
+            );
+        }
+    }
+    if text
+        .as_deref()
+        .is_some_and(|value| value.chars().count() > MAX_SEARCH_QUERY_CHARS)
+    {
+        return error(
+            400,
+            "invalid_query",
+            "The search text must be 128 characters or fewer.",
+        );
+    }
+    json(
+        200,
+        &insights::build_findings(state, severity.as_deref(), rule.as_deref(), text.as_deref()),
+    )
+}
+
+fn search(state: &AppState, query: &str) -> Response {
+    let raw = match query_value(query, "q") {
+        Ok(Some(value)) => value,
+        Ok(None) => return error(400, "missing_query", "The q query parameter is required."),
+        Err(()) => return error(400, "invalid_query", "The query string is invalid."),
+    };
+    let trimmed = raw.trim();
+    let length = trimmed.chars().count();
+    if length < 2 || length > MAX_SEARCH_QUERY_CHARS {
+        return error(
+            400,
+            "invalid_query",
+            "The search query must be between 2 and 128 characters.",
+        );
+    }
+    json(200, &insights::search_evidence(state, trimmed))
+}
+
+fn report_export(state: &AppState, query: &str) -> Response {
+    let format = match query_value(query, "format") {
+        Ok(value) => value,
+        Err(()) => return error(400, "invalid_query", "The query string is invalid."),
+    };
+    let report = insights::build_report_payload(state);
+    match format
+        .as_deref()
+        .map(|value| value.trim().to_ascii_lowercase())
+    {
+        None => json(200, &report),
+        Some(value) if value == "json" => json(200, &report),
+        Some(value) if value == "markdown" || value == "md" => Response {
+            status: 200,
+            content_type: MARKDOWN,
+            body: insights::render_report_markdown(&report).into_bytes(),
+        },
+        Some(_) => error(400, "invalid_format", "Format must be json or markdown."),
+    }
+}
+
 pub fn decode_ioctl_code(input: &str) -> Result<DecodeResponse, DecodeInputError> {
     let raw = parse_ioctl_code(input).map_err(|()| DecodeInputError::InvalidCode)?;
     let decoded = IoctlCode::decode(raw);
@@ -290,7 +393,7 @@ fn parse_ioctl_code(input: &str) -> Result<u32, ()> {
     }
 }
 
-fn query_value(query: &str, wanted: &str) -> Result<Option<String>, ()> {
+pub(crate) fn query_value(query: &str, wanted: &str) -> Result<Option<String>, ()> {
     let mut result = None;
     for pair in query.split('&').filter(|pair| !pair.is_empty()) {
         let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
@@ -428,5 +531,105 @@ mod tests {
         assert_eq!(route("POST", "/api/health", &state()).status, 405);
         assert_eq!(route("GET", "/..%2fCargo.toml", &state()).status, 404);
         assert_eq!(route("GET", "/api/missing", &state()).status, 404);
+    }
+
+    #[test]
+    fn serves_findings_from_memory_forensics_engine() {
+        let response = route("GET", "/api/findings", &state());
+        assert_eq!(response.status, 200);
+        let body = body_json(response);
+        assert_eq!(body["case_id"], "LAB-WIN-005");
+        assert_eq!(body["counts"]["total"], 4);
+        assert_eq!(body["counts"]["high"], 2);
+        assert_eq!(body["counts"]["medium"], 1);
+        assert_eq!(body["counts"]["low"], 1);
+        assert_eq!(body["overall_score"], 45);
+        assert_eq!(body["score_interpretation"], "HIGH_REVIEW_PRIORITY");
+        assert_eq!(body["findings"][0]["rule_id"], "MEM-001");
+    }
+
+    #[test]
+    fn filters_findings_and_validates_severity() {
+        let body = body_json(route("GET", "/api/findings?severity=HIGH", &state()));
+        assert_eq!(body["filtered_count"], 2);
+        assert_eq!(body["total_count"], 4);
+
+        let body = body_json(route("GET", "/api/findings?rule=MEM-004", &state()));
+        assert_eq!(body["filtered_count"], 1);
+        assert_eq!(body["findings"][0]["rule_id"], "MEM-004");
+
+        let body = body_json(route("GET", "/api/findings?q=unsigned", &state()));
+        assert_eq!(body["filtered_count"], 1);
+
+        assert_eq!(
+            route("GET", "/api/findings?severity=urgent", &state()).status,
+            400
+        );
+        assert_eq!(
+            route("GET", "/api/findings?severity=high&severity=low", &state()).status,
+            400
+        );
+    }
+
+    #[test]
+    fn serves_analytics_with_process_tree_and_unlinked_pids() {
+        let response = route("GET", "/api/analytics", &state());
+        assert_eq!(response.status, 200);
+        let body = body_json(response);
+        assert_eq!(body["severity"]["total"], 4);
+        assert_eq!(body["unlinked_pids"], serde_json::json!([2400]));
+        assert_eq!(body["process_tree"][0]["name"], "System");
+        assert_eq!(
+            body["process_tree"][0]["children"][0]["name"],
+            "services.exe"
+        );
+        assert_eq!(
+            body["process_tree"][0]["children"][0]["children"][0]["name"],
+            "training-agent.exe"
+        );
+        assert_eq!(body["kernel_module_bytes"], 12065536);
+        assert_eq!(body["driver_signature_status"][0]["name"], "unsigned");
+    }
+
+    #[test]
+    fn searches_evidence_and_validates_query() {
+        let response = route("GET", "/api/search?q=training", &state());
+        assert_eq!(response.status, 200);
+        let body = body_json(response);
+        assert_eq!(body["total"], 2);
+        assert!(body["hits"]
+            .as_array()
+            .is_some_and(|hits| hits.iter().any(|hit| hit["kind"] == "process")));
+
+        let response = route("GET", "/api/search?q=unsigned", &state());
+        let body = body_json(response);
+        assert!(body["hits"]
+            .as_array()
+            .is_some_and(|hits| hits.iter().any(|hit| hit["kind"] == "driver")));
+
+        assert_eq!(route("GET", "/api/search", &state()).status, 400);
+        assert_eq!(route("GET", "/api/search?q=a", &state()).status, 400);
+        assert_eq!(route("GET", "/api/search?q=a&q=b", &state()).status, 400);
+    }
+
+    #[test]
+    fn exports_report_as_json_and_markdown() {
+        let response = route("GET", "/api/report", &state());
+        assert_eq!(response.status, 200);
+        let body = body_json(response);
+        assert_eq!(body["case_id"], "LAB-WIN-005");
+        assert_eq!(body["evidence_summary"]["finding_count"], 4);
+        assert_eq!(body["overall_score"], 45);
+
+        let markdown = route("GET", "/api/report?format=markdown", &state());
+        assert_eq!(markdown.status, 200);
+        assert_eq!(markdown.content_type, MARKDOWN);
+        let text = String::from_utf8(markdown.body).expect("markdown should be UTF-8");
+        assert!(text.starts_with("# KernelLab Analysis Report"));
+        assert!(text.contains("## Findings (4)"));
+        assert!(text.contains("- [HIGH] MEM-001") || text.contains("[HIGH] MEM-001"));
+        assert!(text.contains("## Evidence summary"));
+
+        assert_eq!(route("GET", "/api/report?format=xml", &state()).status, 400);
     }
 }

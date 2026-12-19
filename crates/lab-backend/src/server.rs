@@ -117,6 +117,15 @@ fn route_name(target: &str) -> &'static str {
         "/api/evidence" => "api.evidence",
         "/api/version" => "api.version",
         "/api/ioctl/decode" => "api.ioctl.decode",
+        "/api/findings" => "api.findings",
+        "/api/analytics" => "api.analytics",
+        "/api/search" => "api.search",
+        "/api/report" => "api.report",
+        "/studio" | "/studio/" | "/studio/index.html" => "asset.studio.index",
+        "/studio/styles.css" => "asset.studio.styles",
+        "/studio/app.js" => "asset.studio.app",
+        "/studio/format.js" => "asset.studio.format",
+        "/studio/charts.js" => "asset.studio.charts",
         _ => "other",
     }
 }

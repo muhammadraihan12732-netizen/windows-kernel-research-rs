@@ -81,3 +81,32 @@ Open `http://127.0.0.1:8787`. The backend binds only to IPv4 loopback, serves
 only the allowlisted files in `gui/`, and accepts GET requests only. It does not
 collect a live driver inventory or read arbitrary local files. See
 `docs/GUI_GUIDE.md`, `docs/API_CONTRACT.md`, and `docs/SECURITY_MODEL.md`.
+
+## KernelLab Studio (Web Frontend + Insights API)
+
+An additional, zero-dependency web frontend lives in `web/` and is served by the
+same loopback-only backend at `http://127.0.0.1:8787/studio/` (the original
+dashboard at `/` is unchanged). It adds:
+
+- **Findings Explorer** powered by the Module 05 detection engine and bundled
+  trusted driver inventory (`/api/findings`, with `severity`, `rule`, and `q` filters).
+- **Process map & analytics** with a process tree, scan-only PID candidates,
+  network connections, kernel module sizes, and source distributions (`/api/analytics`).
+- **Evidence Explorer** with tabbed, searchable raw evidence tables.
+- **IOCTL Design Lab** using the existing static `/api/ioctl/decode` endpoint,
+  plus local decode history.
+- **Global search** across processes, drivers, kernel modules, connections, and
+  research modules (`/api/search?q=`).
+- **Report export** as JSON or Markdown (`/api/report`, `/api/report?format=markdown`).
+- Dark/light theme, keyboard shortcut `Ctrl+K` for search, and responsive layout.
+
+All new endpoints remain GET-only, read-only, and loopback-only, and all assets
+are allowlisted in `crates/lab-backend/src/assets.rs`. Frontend helper tests run
+with Node's built-in test runner:
+
+```powershell
+cd web
+npm test
+```
+
+See `docs/STUDIO.md` for endpoint details and architecture notes.

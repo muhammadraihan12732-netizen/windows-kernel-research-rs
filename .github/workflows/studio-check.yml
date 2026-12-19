@@ -1,0 +1,44 @@
+name: studio-check
+
+on:
+  push:
+    paths:
+      - "web/**"
+      - "crates/lab-backend/**"
+      - ".github/workflows/studio-check.yml"
+  pull_request:
+    paths:
+      - "web/**"
+      - "crates/lab-backend/**"
+      - ".github/workflows/studio-check.yml"
+  workflow_dispatch:
+
+jobs:
+  studio-frontend:
+    name: KernelLab Studio frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test helper modules
+        run: npm test
+
+  backend:
+    name: Lab backend insights tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test lab-backend
+        run: cargo test -p lab-backend

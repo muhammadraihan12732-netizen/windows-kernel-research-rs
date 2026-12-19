@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070b14">
+  <meta name="description" content="KernelLab Studio - local, read-only Windows kernel research and forensics console powered by the Rust lab-backend.">
+  <title>KernelLab Studio</title>
+  <link rel="stylesheet" href="/studio/styles.css">
+</head>
+<body>
+  <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="Tutup navigasi"></button>
+  <div class="studio-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <a class="brand" href="#/overview" aria-label="KernelLab Studio">
+        <span class="brand-mark" aria-hidden="true">K<span>L</span></span>
+        <span class="brand-copy">
+          <strong>KernelLab</strong>
+          <small>STUDIO · READ-ONLY</small>
+        </span>
+      </a>
+
+      <p class="side-label">Workspace</p>
+      <nav class="nav" aria-label="Menu studio">
+        <a class="nav-link" href="#/overview" data-view="overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg>
+          <span>Overview</span>
+        </a>
+        <a class="nav-link" href="#/findings" data-view="findings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3Zm0 5.5 5.6 10.5H6.4L12 8.5ZM11 11h2v4h-2v-4Zm0 5h2v2h-2v-2Z"/></svg>
+          <span>Temuan</span>
+        </a>
+        <a class="nav-link" href="#/processes" data-view="processes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v5H4V4Zm9 11h7v5h-7v-5ZM6.5 9v5.5h9V14h2v2.5a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V9h2Z"/></svg>
+          <span>Peta Proses</span>
+        </a>
+        <a class="nav-link" href="#/evidence" data-view="evidence">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5V4Zm2 2v12h10V8h-2V6H7Zm2 5h6v2H9v-2Zm0 4h6v2H9v-2Z"/></svg>
+          <span>Evidence</span>
+        </a>
+        <a class="nav-link" href="#/ioctl" data-view="ioctl">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 4.6 8 3.2 6.6 4.6 8 6A8 8 0 0 0 6 8L4.6 6.6 3.2 8l1.4 1.4A8 8 0 0 0 4 12H2v2h2a8 8 0 0 0 .6 2.6L3.2 18l1.4 1.4L6 18a8 8 0 0 0 2 1.4V21h8v-1.6A8 8 0 0 0 18 18l1.4 1.4 1.4-1.4-1.4-1.4A8 8 0 0 0 20 14h2v-2h-2a8 8 0 0 0-.6-2.6L20.8 8l-1.4-1.4L18 8a8 8 0 0 0-2-1.4L17.4 5 16 3.6 14.6 5a8 8 0 0 0-2.6-.6V2H10v2a8 8 0 0 0-.6.6ZM12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg>
+          <span>IOCTL Lab</span>
+        </a>
+        <a class="nav-link" href="#/report" data-view="report">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3Zm2 2v14h9V8h-3V5H8Zm2 6h5v2h-5v-2Zm0 4h5v2h-5v-2Z"/></svg>
+          <span>Laporan</span>
+        </a>
+      </nav>
+
+      <div class="side-card">
+        <span class="side-card-badge">ISOLATED</span>
+        <strong>Mode riset defensif</strong>
+        <p>Antarmuka read-only. Tidak ada pemuatan driver, penulisan kernel, atau komunikasi ke device.</p>
+      </div>
+
+      <div class="side-footer">
+        <div class="side-status"><i aria-hidden="true"></i> LOOPBACK · 127.0.0.1</div>
+        <p>Data sintetis bawaan<br>Rust backend <b id="sideVersion">v0.1.0</b></p>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h16v2H4v-2Z"/></svg>
+          </button>
+          <nav class="crumb" aria-label="Lokasi">
+            <span>Studio</span><i>/</i><b id="currentSection">Overview</b>
+          </nav>
+          <span class="case-chip" title="Case ID"><span>CASE</span><b id="topbarCase">—</b></span>
+        </div>
+        <div class="topbar-right">
+          <button class="search-trigger" id="searchTrigger" type="button" data-action="open-search" aria-label="Buka pencarian global">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.6 10.8l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+            <span>Cari bukti…</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <span class="status-pill" id="apiStatus" data-status="loading"><i aria-hidden="true"></i><span id="apiStatusLabel">Menghubungkan…</span></span>
+          <span class="clock" id="liveClock" aria-label="Jam lokal">--:--:--</span>
+          <button class="icon-btn" id="themeBtn" type="button" data-action="theme" aria-label="Ganti tema" title="Ganti tema">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+          </button>
+          <button class="btn btn-primary" id="refreshBtn" type="button" data-action="refresh">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-4.9 6H5.1A7 7 0 1 0 12 5Z"/></svg>
+            <span>Muat ulang</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="view" id="view" tabindex="-1">
+        <div class="loading-panel">
+          <span class="spinner" aria-hidden="true"></span>
+          <p>Memuat data dari lab-backend lokal…</p>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <span>KernelLab Studio · synthetic evidence · read-only loopback API</span>
+        <span>Findings are review indicators, not proof of compromise.</span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="search-overlay" id="searchOverlay" hidden>
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Pencarian global">
+      <div class="search-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.6 10.8l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+        <input id="searchInput" type="search" placeholder="Cari proses, driver, modul, koneksi, atau modul riset…" autocomplete="off" spellcheck="false" aria-label="Kata kunci pencarian">
+        <button class="kbd-btn" type="button" data-action="close-search">Esc</button>
+      </div>
+      <div class="search-results" id="searchResults" aria-live="polite"></div>
+      <div class="search-foot">
+        <span><kbd>Enter</kbd> buka hasil pertama</span>
+        <span>Cari di seluruh evidence sintetis · GET /api/search</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" data-tone="success"></div>
+  <script type="module" src="/studio/app.js"></script>
+</body>
+</html>

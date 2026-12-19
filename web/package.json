@@ -1,0 +1,10 @@
+{
+  "name": "kernellab-studio-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Zero-dependency KernelLab Studio web frontend served by lab-backend at /studio/",
+  "scripts": {
+    "test": "node --test tests/format.test.mjs tests/charts.test.mjs"
+  }
+}
