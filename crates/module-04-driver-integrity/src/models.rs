@@ -30,7 +30,7 @@ impl Default for AnalyzerConfig {
     }
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct DetectionConfig {
     pub new_driver: bool,
