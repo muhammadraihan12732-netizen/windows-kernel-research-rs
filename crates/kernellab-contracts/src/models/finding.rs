@@ -61,7 +61,7 @@ impl FindingSource {
 }
 
 /// A single, module-independent finding.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FindingRecord {
     pub id: Uuid,
     pub job_id: Option<Uuid>,
