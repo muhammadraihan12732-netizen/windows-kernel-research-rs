@@ -15,6 +15,19 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/kernellab-desktop/package-lock.json
+
+      - name: Build desktop frontend assets (required by Tauri context)
+        working-directory: apps/kernellab-desktop
+        run: |
+          npm ci
+          npm run build
+
       - name: Cargo check
         run: cargo check --workspace
 

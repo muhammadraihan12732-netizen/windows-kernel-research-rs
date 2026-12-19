@@ -29,6 +29,10 @@
   "bundle": {
     "active": false,
     "targets": "all",
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
     "category": "DeveloperTool",
     "shortDescription": "Read-only Windows kernel research and forensics workbench",
     "longDescription": "Offline, defensive analysis of IOCTL contracts, driver inventory, driver integrity, and synthetic memory evidence."
