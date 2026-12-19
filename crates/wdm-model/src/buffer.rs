@@ -43,7 +43,7 @@ pub struct BufferContract {
     pub output_pointer_present: bool,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BufferAssessment {
     pub method: TransferMethod,
     pub mdl_use: Option<MdlUse>,
