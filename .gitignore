@@ -1,0 +1,44 @@
+﻿# Rust / Cargo
+/target/
+**/*.rs.bk
+
+# Local outputs
+/crates/*/data/*.json
+/crates/*/reports/*.json
+!/crates/module-05-memory-forensics/data/sample_evidence.json
+!/crates/module-05-memory-forensics/data/trusted_drivers.json
+/data/demo-baseline.json
+/data/demo-current.json
+/reports/
+
+# Desktop frontend (Phase D)
+node_modules/
+dist/
+.vite/
+apps/kernellab-desktop/src-tauri/target/
+apps/kernellab-desktop/src-tauri/gen/
+
+# Local SQLite databases and generated reports
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+/apps/kernellab-desktop/reports/
+/apps/kernellab-desktop/data/*.json
+
+# IDE
+.vscode/
+.idea/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+.aider*

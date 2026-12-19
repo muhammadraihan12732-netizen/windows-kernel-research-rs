@@ -1,0 +1,18 @@
+{
+  "drivers": [
+    {
+      "name": "example.sys",
+      "path": "C:\\Windows\\System32\\drivers\\example.sys",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "signature_status": "Valid",
+      "signer": "Example Test Signer"
+    },
+    {
+      "name": "another.sys",
+      "path": "C:\\Windows\\System32\\drivers\\another.sys",
+      "sha256": null,
+      "signature_status": "Valid",
+      "signer": "Example Vendor"
+    }
+  ]
+}

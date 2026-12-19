@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "application": "Windows Driver Integrity Analyzer",
+  "hash_algorithm": "SHA-256",
+  "signature_provider": "Windows Authenticode",
+  "baseline_path": "crates/module-04-driver-integrity/data/baseline.json",
+  "inventory_path": "crates/module-04-driver-integrity/data/latest-inventory.json",
+  "report_path": "crates/module-04-driver-integrity/reports/latest-report.json",
+  "verify_signatures": true,
+  "detection": {
+    "new_driver": true,
+    "missing_driver": true,
+    "hash_change": true,
+    "path_change": true,
+    "start_mode_change": true,
+    "signature_change": true,
+    "unsigned_driver": true
+  }
+}

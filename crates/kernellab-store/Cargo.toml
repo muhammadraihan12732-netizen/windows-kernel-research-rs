@@ -1,0 +1,12 @@
+[package]
+name = "kernellab-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+kernellab-contracts = { path = "../kernellab-contracts" }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }

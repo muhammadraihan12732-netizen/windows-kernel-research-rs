@@ -1,0 +1,103 @@
+@import "./tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    border-color: rgb(var(--color-line));
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-base text-ink antialiased;
+    background-image:
+      radial-gradient(900px 500px at 78% -12%, rgb(var(--color-cyan) / 0.07), transparent 70%),
+      radial-gradient(700px 420px at 8% 0%, rgb(var(--color-violet) / 0.05), transparent 65%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgb(var(--color-cyan) / 0.25);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-cyan) / 0.6);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 999px;
+    border: 2px solid var(--scroll-track);
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-line bg-panel/90 shadow-panel;
+  }
+
+  .panel-header {
+    @apply flex items-center justify-between gap-3 border-b border-line px-4 py-3;
+  }
+
+  .panel-body {
+    @apply p-4;
+  }
+
+  .label {
+    @apply mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-line bg-base/80 px-3 py-2 text-sm text-ink placeholder:text-muted/60 transition focus:border-cyan/60 focus:outline-none focus:ring-1 focus:ring-cyan/30;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .btn-primary {
+    @apply border-cyan/40 bg-cyan/10 text-cyan hover:bg-cyan/20;
+  }
+
+  .btn-ghost {
+    @apply border-line bg-transparent text-muted hover:border-cyan/30 hover:text-ink;
+  }
+
+  .btn-danger {
+    @apply border-danger/40 bg-danger/10 text-danger hover:bg-danger/20;
+  }
+
+  .btn-muted {
+    @apply border-line bg-raised text-ink hover:border-cyan/30;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-line bg-base/60 px-2.5 py-1 text-[11px] font-medium text-muted;
+  }
+
+  .section-title {
+    @apply text-sm font-semibold uppercase tracking-[0.14em] text-muted;
+  }
+
+  .mono {
+    @apply font-mono text-[12px];
+  }
+}

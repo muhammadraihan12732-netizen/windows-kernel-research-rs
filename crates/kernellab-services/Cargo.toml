@@ -1,0 +1,19 @@
+[package]
+name = "kernellab-services"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono = { workspace = true }
+driver-analyzer = { path = "../driver-analyzer" }
+ioctl-core = { path = "../ioctl-core" }
+kernellab-contracts = { path = "../kernellab-contracts" }
+kernellab-jobs = { path = "../kernellab-jobs" }
+module-04-driver-integrity = { path = "../module-04-driver-integrity" }
+module-05-memory-forensics = { path = "../module-05-memory-forensics" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }

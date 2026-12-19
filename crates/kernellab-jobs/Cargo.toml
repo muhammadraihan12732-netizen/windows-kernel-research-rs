@@ -1,0 +1,12 @@
+[package]
+name = "kernellab-jobs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono = { workspace = true }
+kernellab-contracts = { path = "../kernellab-contracts" }
+tokio = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }

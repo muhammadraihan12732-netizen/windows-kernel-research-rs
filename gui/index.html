@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080d16">
+  <meta name="description" content="Local, read-only Windows kernel research and forensics dashboard using synthetic evidence.">
+  <title>KernelLab — Research & Forensics Console</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="KernelLab home">
+        <div class="brand-mark">K<span>R</span></div>
+        <div><strong>KernelLab</strong><small>RESEARCH CONSOLE</small></div>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav aria-label="Main navigation">
+        <a class="nav-item active" href="#overview" data-nav="overview" aria-current="location"><span>◫</span> Overview</a>
+        <a class="nav-item" href="#modules" data-nav="modules"><span>▦</span> Research modules</a>
+        <a class="nav-item" href="#ioctl" data-nav="ioctl"><span>⌘</span> IOCTL workbench</a>
+        <a class="nav-item" href="#drivers" data-nav="drivers"><span>▤</span> Driver evidence</a>
+        <a class="nav-item" href="#integrity" data-nav="integrity"><span>◇</span> Integrity review</a>
+        <a class="nav-item" href="#evidence" data-nav="evidence"><span>◉</span> Evidence snapshot</a>
+        <a class="nav-item" href="#forensics" data-nav="forensics"><span>≋</span> Forensics timeline</a>
+        <a class="nav-item" href="#activity" data-nav="activity"><span>≋</span> Activity log</a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="side-card-top"><span class="mini-orbit">⌁</span><span class="side-live">LOCAL</span></div>
+        <strong>Isolated research mode</strong>
+        <p>Read-only interface. No driver loading, kernel writes, or device communication.</p>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="status-line"><i></i> LOCAL LAB MODE</div>
+        <p>Loopback API · Synthetic dataset<br>127.0.0.1 only</p>
+        <div class="version">RUST EDITION <b>0.3.0</b></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left"><button class="mobile-menu" id="menuBtn" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button><div class="crumb">Workspace <span>/</span> <b id="currentSection">Overview</b></div></div>
+        <div class="top-actions">
+          <span class="clock" id="liveClock">--:--:--</span>
+          <span class="secure"><i></i> LOCALHOST ONLY</span>
+          <button id="refreshBtn" class="refresh"><span class="refresh-symbol">↻</span> <span>Refresh data</span></button>
+        </div>
+      </header>
+
+      <section class="hero" id="overview">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="pulse"></span> WINDOWS KERNEL RESEARCH & FORENSICS</div>
+          <h1>Research <em>Console</em></h1>
+          <p>Unified workspace for driver intelligence, integrity review, IOCTL design analysis and offline forensic evidence. Built for controlled learning and defensive research.</p>
+          <div class="hero-meta"><span><i class="meta-dot"></i> Synthetic dataset</span><span><i class="meta-dot"></i> Read-only operations</span><span><i class="meta-dot"></i> Rust backend</span></div>
+        </div>
+        <div class="hero-chip"><div class="chip-icon">⌁</div><div><small>LAB ENVIRONMENT</small><strong id="hostName">Loading lab…</strong><span id="osName">Reading local dataset</span></div><span class="chip-status pending" id="hostStatus" aria-hidden="true"></span></div>
+      </section>
+
+      <div class="notice"><span class="notice-icon">ⓘ</span><div><b>Research-safe mode enabled</b><small>Dashboard data comes from bundled synthetic samples. This interface does not load drivers, access live kernel memory, or modify Windows security settings.</small></div><span class="notice-tag">READ ONLY</span></div>
+
+      <section class="section-head">
+        <div><div class="eyebrow">SYNTHETIC SNAPSHOT</div><h2>Lab overview</h2></div>
+        <div class="updated"><span class="api-indicator" id="apiIndicator"></span><span id="lastUpdated">Waiting for backend…</span></div>
+      </section>
+      <section class="stats-grid" aria-label="Lab statistics">
+        <article class="stat-card"><div class="stat-top"><span>DRIVER RECORDS</span><b class="stat-icon cyan">▤</b></div><strong id="driverCount">—</strong><small><span class="dot cyan-dot"></span> Synthetic evidence records</small><div class="stat-foot"><span>Data source</span><span>SYNTHETIC</span></div></article>
+        <article class="stat-card"><div class="stat-top"><span>MISSING IMAGE PATHS</span><b class="stat-icon amber">△</b></div><strong id="missingCount">—</strong><small><span class="dot amber-dot"></span> Needs analyst review</small><div class="stat-foot"><span>Data source</span><span>SYNTHETIC</span></div></article>
+        <article class="stat-card"><div class="stat-top"><span>PROCESSES</span><b class="stat-icon violet">⌘</b></div><strong id="processCount">—</strong><small><span class="dot violet-dot"></span> Evidence process list</small><div class="stat-foot"><span>Data source</span><span>SYNTHETIC</span></div></article>
+        <article class="stat-card"><div class="stat-top"><span>KERNEL MODULES</span><b class="stat-icon green">▧</b></div><strong id="kernelCount">—</strong><small><span class="dot green-dot"></span> Offline evidence snapshot</small><div class="stat-foot"><span>Data source</span><span>SYNTHETIC</span></div></article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel modules-panel" id="modules">
+          <div class="panel-heading"><div><div class="eyebrow">CAPABILITY MAP</div><h2>Research modules</h2></div><span class="panel-count" id="moduleCount">LOADING</span></div>
+          <div class="module-toolbar"><div class="search-box"><span>⌕</span><input id="moduleSearch" type="search" placeholder="Search modules…" aria-label="Search modules"></div><select id="moduleFilter" aria-label="Filter module status"><option value="all">All statuses</option><option value="ready">Ready</option><option value="review">Review</option><option value="planned">Planned</option></select></div>
+          <div id="moduleList" class="module-list" aria-busy="true"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+          <div class="panel-foot"><span>Module metadata supplied by local API</span><span class="text-link">DEFENSIVE RESEARCH</span></div>
+        </article>
+
+        <article class="panel ioctl-panel" id="ioctl">
+          <div class="panel-heading"><div><div class="eyebrow">INTERACTIVE TOOL</div><h2>IOCTL workbench</h2></div><span class="tool-mark">⌘</span></div>
+          <p class="panel-desc">Decode a 32-bit CTL_CODE and inspect defensive design-review heuristics. This is static analysis only; it does not send device requests.</p>
+          <label for="ioctlInput">IOCTL CODE</label>
+          <div class="input-row"><input id="ioctlInput" value="0x222004" spellcheck="false" autocomplete="off"><button id="decodeBtn">Decode <span>→</span></button></div>
+          <div class="quick-codes"><span>TRY SAMPLE</span><button data-code="0x222004">0x222004</button><button data-code="0x80002000">0x80002000</button><button data-code="0x00222000">0x00222000</button></div>
+          <div id="ioctlResult" class="ioctl-result empty" aria-live="polite">Enter a hexadecimal or decimal IOCTL code, then select Decode.</div>
+          <div class="history-wrap"><div class="history-heading"><span>RECENT DECODES</span><button id="clearHistoryBtn" class="text-button">Clear history</button></div><div id="decodeHistory" class="decode-history"><span class="muted">No local history yet.</span></div></div>
+        </article>
+      </section>
+
+      <section class="panel evidence-panel" id="drivers">
+        <div class="panel-heading"><div><div class="eyebrow">OFFLINE DRIVER RECORDS</div><h2>Driver evidence</h2></div><span class="case-id">SYNTHETIC ONLY</span></div>
+        <p class="panel-desc">Records below are imported from the bundled evidence fixture. This dashboard does not enumerate current Windows drivers.</p>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Driver records in the synthetic evidence fixture</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Image path</th><th scope="col">Source</th></tr></thead>
+            <tbody id="driverRows"><tr><td colspan="3">Waiting for evidence fixture…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel evidence-panel" id="integrity">
+        <div class="panel-heading"><div><div class="eyebrow">INTEGRITY METADATA</div><h2>Integrity review</h2></div><span class="case-id">NOT VERIFIED</span></div>
+        <p class="panel-desc">Hash and signature fields are sample metadata only. No digest is computed, no signature trust chain is checked, and no trusted reference hash is supplied.</p>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Hash and signature metadata from synthetic driver records</caption>
+            <thead><tr><th scope="col">Driver</th><th scope="col">SHA-256 field</th><th scope="col">Signature field</th><th scope="col">Reference</th></tr></thead>
+            <tbody id="integrityRows"><tr><td colspan="4">Waiting for evidence fixture…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel evidence-panel" id="evidence">
+        <div class="panel-heading"><div><div class="eyebrow">OFFLINE FORENSICS</div><h2>Evidence snapshot</h2></div><div class="panel-actions"><span class="case-id" id="caseId">CASE —</span><button id="exportEvidenceBtn" class="refresh" type="button" disabled>Export JSON</button></div></div>
+        <div class="evidence-grid">
+          <div><span class="evidence-icon cyan">⌘</span><small>SCANNED PROCESSES</small><strong id="scannedCount">—</strong><em>Offline process records</em></div>
+          <div><span class="evidence-icon violet">⇄</span><small>NETWORK CONNECTIONS</small><strong id="networkCount">—</strong><em>Bundled connection metadata</em></div>
+          <div><span class="evidence-icon green">▤</span><small>DATA SOURCE</small><strong class="source-label">Synthetic JSON</strong><em>Not collected from live host</em></div>
+        </div>
+        <div class="evidence-meta" id="evidenceMeta"><span>Fixture metadata will appear after the backend connects.</span></div>
+        <div class="evidence-note"><span>ⓘ</span> Values shown here are sample evidence for interface testing and educational demonstrations.</div>
+      </section>
+
+      <section class="panel evidence-panel" id="forensics">
+        <div class="panel-heading"><div><div class="eyebrow">SOURCE RECORDS</div><h2>Forensics timeline</h2></div><span class="case-id">NO INFERRED TIMES</span></div>
+        <p class="panel-desc">The fixture does not include per-process creation timestamps. Missing times remain unknown; rows are not presented as a fabricated chronology.</p>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Process evidence records with source and supplied event time</caption>
+            <thead><tr><th scope="col">PID</th><th scope="col">Process</th><th scope="col">Image</th><th scope="col">Source</th><th scope="col">Event time</th></tr></thead>
+            <tbody id="processRows"><tr><td colspan="5">Waiting for evidence fixture…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel activity-panel" id="activity">
+        <div class="panel-heading"><div><div class="eyebrow">SESSION TRACE</div><h2>Activity log</h2></div><button id="clearActivityBtn" class="text-button">Clear log</button></div>
+        <div class="activity-list" id="activityList"><div class="activity-item"><span class="activity-marker green-marker"></span><div><strong>Dashboard initialized</strong><small>Waiting for local backend connection.</small></div><time>NOW</time></div></div>
+      </section>
+      <footer><span>KernelLab <b>Research Console</b> <i>v0.3.0</i></span><span>Rust · Local read-only API · Not an EDR product</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

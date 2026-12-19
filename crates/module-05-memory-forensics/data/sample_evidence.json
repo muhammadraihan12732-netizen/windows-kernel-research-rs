@@ -1,0 +1,124 @@
+{
+  "metadata": {
+    "case_id": "LAB-WIN-005",
+    "source_file": "synthetic-memory-sample",
+    "operating_system": "Windows 10 x64",
+    "acquisition_time": "2026-12-14T08:00:00Z",
+    "analysis_tool": "Volatility 3",
+    "analysis_version": "3.x",
+    "notes": "Synthetic training evidence"
+  },
+  "processes": [
+    {
+      "pid": 4,
+      "ppid": 0,
+      "name": "System",
+      "image_path": null,
+      "command_line": null,
+      "create_time": null,
+      "exit_time": null,
+      "source": "pslist"
+    },
+    {
+      "pid": 1200,
+      "ppid": 4,
+      "name": "services.exe",
+      "image_path": "C:\\Windows\\System32\\services.exe",
+      "command_line": null,
+      "create_time": null,
+      "exit_time": null,
+      "source": "pslist"
+    },
+    {
+      "pid": 2300,
+      "ppid": 1200,
+      "name": "training-agent.exe",
+      "image_path": "C:\\Users\\Student\\AppData\\Local\\Temp\\training-agent.exe",
+      "command_line": "training-agent.exe --demo",
+      "create_time": null,
+      "exit_time": null,
+      "source": "pslist"
+    }
+  ],
+  "scanned_processes": [
+    {
+      "pid": 4,
+      "ppid": 0,
+      "name": "System",
+      "image_path": null,
+      "command_line": null,
+      "create_time": null,
+      "exit_time": null,
+      "source": "psscan"
+    },
+    {
+      "pid": 1200,
+      "ppid": 4,
+      "name": "services.exe",
+      "image_path": "C:\\Windows\\System32\\services.exe",
+      "command_line": null,
+      "create_time": null,
+      "exit_time": null,
+      "source": "psscan"
+    },
+    {
+      "pid": 2300,
+      "ppid": 1200,
+      "name": "training-agent.exe",
+      "image_path": "C:\\Users\\Student\\AppData\\Local\\Temp\\training-agent.exe",
+      "command_line": "training-agent.exe --demo",
+      "create_time": null,
+      "exit_time": null,
+      "source": "psscan"
+    },
+    {
+      "pid": 2400,
+      "ppid": 1200,
+      "name": "old-process.exe",
+      "image_path": null,
+      "command_line": null,
+      "create_time": null,
+      "exit_time": null,
+      "source": "psscan"
+    }
+  ],
+  "kernel_modules": [
+    {
+      "name": "ntoskrnl.exe",
+      "base_address": "0xfffff80000000000",
+      "size": 12000000,
+      "path": "C:\\Windows\\System32\\ntoskrnl.exe",
+      "source": "modules"
+    },
+    {
+      "name": "example.sys",
+      "base_address": "0xfffff80001000000",
+      "size": 65536,
+      "path": "C:\\Windows\\System32\\drivers\\example.sys",
+      "source": "modules"
+    }
+  ],
+  "drivers": [
+    {
+      "name": "example.sys",
+      "path": "C:\\Windows\\System32\\drivers\\example.sys",
+      "base_address": "0xfffff80001000000",
+      "size": 65536,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "signature_status": "unsigned",
+      "source": "synthetic-driver-record"
+    }
+  ],
+  "network_connections": [
+    {
+      "protocol": "TCP",
+      "local_address": "192.0.2.10",
+      "local_port": 50100,
+      "remote_address": "198.51.100.20",
+      "remote_port": 443,
+      "state": "ESTABLISHED",
+      "pid": 2300,
+      "source": "netscan"
+    }
+  ]
+}

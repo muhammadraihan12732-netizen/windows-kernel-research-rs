@@ -1,0 +1,8 @@
+[package]
+name = "wdm-model"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ioctl-core = { path = "../ioctl-core" }

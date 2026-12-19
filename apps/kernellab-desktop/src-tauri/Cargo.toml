@@ -1,0 +1,27 @@
+[package]
+name = "kernellab-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "KernelLab Windows Kernel Research & Forensics desktop shell"
+
+[lib]
+name = "kernellab_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+chrono = { workspace = true }
+kernellab-contracts = { path = "../../../crates/kernellab-contracts" }
+kernellab-jobs = { path = "../../../crates/kernellab-jobs" }
+kernellab-services = { path = "../../../crates/kernellab-services" }
+kernellab-store = { path = "../../../crates/kernellab-store" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tauri = { version = "2", features = [] }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+uuid = { workspace = true }

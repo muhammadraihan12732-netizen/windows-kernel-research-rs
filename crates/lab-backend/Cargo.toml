@@ -1,0 +1,12 @@
+[package]
+name = "lab-backend"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Loopback-only read-only dashboard backend for the Windows Kernel Research Lab"
+
+[dependencies]
+ioctl-core = { path = "../ioctl-core" }
+module-05-memory-forensics = { path = "../module-05-memory-forensics" }
+serde = { workspace = true }
+serde_json = { workspace = true }

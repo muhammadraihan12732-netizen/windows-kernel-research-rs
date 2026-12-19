@@ -1,0 +1,25 @@
+[package]
+name = "module-05-memory-forensics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Offline Windows memory forensics and driver correlation engine"
+
+[lib]
+name = "module_05_memory_forensics"
+path = "src/lib.rs"
+
+[[bin]]
+name = "memory-forensics"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+chrono = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3.10"

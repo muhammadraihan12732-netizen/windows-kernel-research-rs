@@ -1,0 +1,25 @@
+{
+  "application": {
+    "name": "Windows Memory Forensics Engine",
+    "version": "0.1.0",
+    "mode": "offline"
+  },
+  "limits": {
+    "maximum_process_records": 1000000,
+    "maximum_module_records": 100000,
+    "maximum_driver_records": 100000
+  },
+  "analysis": {
+    "enable_process_correlation": true,
+    "enable_driver_correlation": true,
+    "enable_hash_comparison": true,
+    "enable_network_metadata": true,
+    "generate_json_report": true
+  },
+  "safety": {
+    "read_only": true,
+    "execute_evidence_content": false,
+    "load_kernel_driver": false,
+    "modify_target_system": false
+  }
+}

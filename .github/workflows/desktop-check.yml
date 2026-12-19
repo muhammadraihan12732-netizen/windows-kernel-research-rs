@@ -1,0 +1,85 @@
+name: desktop-check
+
+on:
+  push:
+    paths:
+      - "apps/kernellab-desktop/**"
+      - "crates/kernellab-*/**"
+      - "crates/driver-analyzer/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".github/workflows/desktop-check.yml"
+  pull_request:
+    paths:
+      - "apps/kernellab-desktop/**"
+      - "crates/kernellab-*/**"
+      - "crates/driver-analyzer/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".github/workflows/desktop-check.yml"
+  workflow_dispatch:
+
+jobs:
+  rust:
+    name: Rust workspace
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/kernellab-desktop/package-lock.json
+
+      - name: Build frontend assets (required by Tauri context)
+        working-directory: apps/kernellab-desktop
+        run: |
+          npm ci
+          npm run build
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+
+      - name: Check workspace
+        run: cargo check --workspace --all-targets
+
+      - name: Test workspace
+        run: cargo test --workspace
+
+  frontend:
+    name: Desktop frontend
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: apps/kernellab-desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/kernellab-desktop/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build

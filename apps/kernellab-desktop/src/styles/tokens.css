@@ -1,0 +1,72 @@
+/* KernelLab design tokens.
+ * Mirrors the original gui/styles.css palette so the legacy and desktop
+ * frontends stay visually consistent. The legacy stylesheet is not modified.
+ *
+ * Tailwind consumes the RGB channel tokens through `rgb(var(--color-*) / alpha)`
+ * so dark and light themes keep all opacity modifiers working.
+ */
+:root {
+  --bg: #080d16;
+  --panel: #101927;
+  --raised: #16233a;
+  --line: #202d3e;
+  --ink: #dfe8f5;
+  --muted: #8fa3bd;
+  --cyan: #55d6e8;
+  --green: #66d9a4;
+  --amber: #f2b866;
+  --violet: #b49aff;
+  --red: #ff7c87;
+
+  --color-base: 8 13 22;
+  --color-panel: 16 25 39;
+  --color-raised: 22 35 58;
+  --color-line: 32 45 62;
+  --color-ink: 223 232 245;
+  --color-muted: 143 163 189;
+  --color-cyan: 85 214 232;
+  --color-green: 102 217 164;
+  --color-amber: 242 184 102;
+  --color-violet: 180 154 255;
+  --color-danger: 255 124 135;
+
+  --scroll-thumb: #223249;
+  --scroll-track: #0b1220;
+
+  --radius: 12px;
+  --sidebar-width: 264px;
+  --header-height: 64px;
+
+  color-scheme: dark;
+}
+
+:root.light {
+  --bg: #f1f5f9;
+  --panel: #ffffff;
+  --raised: #e2e8f0;
+  --line: #cbd5e1;
+  --ink: #0f172a;
+  --muted: #475569;
+  --cyan: #0e7490;
+  --green: #166534;
+  --amber: #92400e;
+  --violet: #6d28d9;
+  --red: #b91c1c;
+
+  --color-base: 241 245 249;
+  --color-panel: 255 255 255;
+  --color-raised: 226 232 240;
+  --color-line: 203 213 225;
+  --color-ink: 15 23 42;
+  --color-muted: 71 85 105;
+  --color-cyan: 14 116 144;
+  --color-green: 22 101 52;
+  --color-amber: 146 64 14;
+  --color-violet: 109 40 217;
+  --color-danger: 185 28 28;
+
+  --scroll-thumb: #cbd5e1;
+  --scroll-track: #f1f5f9;
+
+  color-scheme: light;
+}
