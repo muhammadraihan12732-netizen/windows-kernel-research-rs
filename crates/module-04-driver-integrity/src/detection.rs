@@ -159,5 +159,6 @@ pub fn analyze_integrity_with_config(
         }
     }
 
+    findings.retain(|finding| rule_enabled(&finding.rule_id, config));
     findings
 }
