@@ -9,6 +9,9 @@
 !/crates/module-05-memory-forensics/data/trusted_drivers.json
 /data/demo-baseline.json
 /data/demo-current.json
+# Synthetic demo inputs used by driver-analyzer demo command and CI.
+!/data/demo-baseline.json
+!/data/demo-current.json
 /reports/
 
 # Desktop frontend (Phase D)
